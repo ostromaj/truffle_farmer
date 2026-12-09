@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2b1d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Truffle Farmer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐷</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- Loading -->
+<div id="loading" class="screen">
+  <div class="load-box">
+    <div class="load-pig">🐷</div>
+    <div class="load-title">TRUFFLE FARMER</div>
+    <div class="load-bar"><div id="loadFill"></div></div>
+    <div id="loadText">Sniffing out the farm…</div>
+  </div>
+</div>
+
+<!-- Title -->
+<div id="title" class="screen hidden">
+  <div id="titleLogo" class="logo"></div>
+  <div id="titleSub" class="title-sub"></div>
+  <div class="title-buttons">
+    <button id="btnContinue" class="btn big hidden">▶ Continue</button>
+    <button id="btnNew" class="btn big">🌱 New Farm</button>
+    <button id="btnSettingsT" class="btn small">⚙ Settings</button>
+  </div>
+  <div id="titleTip" class="title-tip"></div>
+  <div class="credits">3D models: Kenney · Quaternius · KayKit · Styloo (CC0) &nbsp;·&nbsp; Made for Mr. O's Big Kid Games</div>
+</div>
+
+<!-- Starter pick -->
+<div id="starter" class="screen hidden">
+  <div class="starter-head">
+    <div class="starter-title">Pick your piglet!</div>
+    <div class="starter-sub">Each one has a secret talent. You won't know it until they find their first truffle…</div>
+  </div>
+  <div id="starterCards" class="starter-cards"></div>
+  <div id="nameBox" class="name-box hidden">
+    <div class="name-q">What's their name?</div>
+    <div class="name-row"><input id="pigName" maxlength="16" autocomplete="off"><button id="btnDice" class="btn small" title="Random name">🎲</button></div>
+    <div class="name-row"><button id="btnBack" class="btn small">← Back</button><button id="btnAdopt" class="btn big">Adopt! 🐽</button></div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="top">
+    <div class="money-card"><span class="coin">$</span><span id="money">0</span><div id="farmName" class="farm-name"></div></div>
+    <div class="day-card">
+      <div class="day-label"><span id="dayNum">Day 1</span><span id="dayPhase"></span></div>
+      <div class="day-bar"><div class="golden-zone"></div><div id="sunIcon" class="sun-icon">☀️</div></div>
+    </div>
+    <div class="right-cards">
+      <div class="basket-card" id="basketCard">🧺 <span id="basket">0/8</span></div>
+      <div class="tool-card"><div id="toolName">Lv 1 Rusty Trowel</div><div class="xp-bar"><div id="xpFill"></div></div></div>
+    </div>
+  </div>
+  <div class="crosshair"></div>
+  <div id="prompt" class="prompt hidden"></div>
+  <div id="depth" class="depth hidden">
+    <div class="depth-label">DEPTH</div>
+    <div class="depth-bar"><div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div><div class="layer l4"></div><div id="depthFill" class="depth-fill"></div><div id="depthGlow" class="depth-glow"></div></div>
+    <div id="depthNum" class="depth-num">0.0m</div>
+  </div>
+  <div class="pig-card" id="pigCard">
+    <div class="pig-face" id="pigFace">🐷</div>
+    <div><div id="pigNameHud" class="pig-name"></div><div id="pigInfo" class="pig-info"></div></div>
+  </div>
+  <div class="hud-buttons">
+    <button class="hbtn" id="hbDex" title="Truffle Book (Tab)">📖</button>
+    <button class="hbtn" id="hbShop" title="Upgrades (U)">⭐</button>
+    <button class="hbtn" id="hbMap" title="Farm Map (M)">🗺️</button>
+    <button class="hbtn" id="hbPause" title="Pause (Esc)">⏸</button>
+  </div>
+  <div id="toasts"></div>
+  <div id="tutorial" class="tutorial hidden"></div>
+  <!-- touch controls -->
+  <div id="touch" class="hidden">
+    <div id="lookZone"></div>
+    <div id="stick"><div id="knob"></div></div>
+    <button id="tLook" class="tbtn look">🐽<span>LOOK!</span></button>
+    <button id="tDig" class="tbtn dig">⛏<span>DIG</span></button>
+    <button id="tUse" class="tbtn use hidden">✋<span>USE</span></button>
+  </div>
+</div>
+
+<div id="clickToPlay" class="click-to-play hidden"><div>Click to keep farming 🐷</div><small>WASD move · Mouse look · Hold click to dig · F tell your pig to LOOK · E use · Tab truffle book · U upgrades · M map</small></div>
+
+<!-- Modal panel -->
+<div id="panelWrap" class="panel-wrap hidden"><div id="panel" class="panel"></div></div>
+<div id="fade" class="fade"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
