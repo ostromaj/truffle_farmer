@@ -11,7 +11,7 @@ export class Player {
     this.pos = new THREE.Vector3(0, 0, 10); this.vel = new THREE.Vector3();
     this.yaw = 0; this.pitch = -0.1; this.vy = 0; this.onGround = true;
     this.keys = {}; this.enabled = false; this.digHeld = false; this.moving = false;
-    this.speedMul = 1; this.sens = 1; this.bob = 0; this.stepT = 0;
+    this.speedMul = 1; this.sens = 1; this.lookDX = 0; this.lookDY = 0; this.bob = 0; this.stepT = 0;
     this.touch = { mx: 0, my: 0, sprint: false };
     this.handlers = {};
     this.bindInput();
@@ -42,7 +42,7 @@ export class Player {
     d.addEventListener('mousedown', e => {
       if (isTouch) return;
       if (!this.enabled) return;
-      if (document.pointerLockElement !== d) { d.requestPointerLock?.(); return; }
+      if (document.pointerLockElement !== d) { this.lock(); return; }
       if (e.button === 0) this.digHeld = true;
       if (e.button === 2) this.emit('look');
     });
@@ -50,12 +50,19 @@ export class Player {
     d.addEventListener('contextmenu', e => e.preventDefault());
     addEventListener('mousemove', e => {
       if (document.pointerLockElement !== d || !this.enabled) return;
-      this.yaw -= e.movementX * 0.0022 * this.sens; this.pitch -= e.movementY * 0.0022 * this.sens;
-      this.pitch = Math.max(-1.45, Math.min(1.35, this.pitch));
+      const mx = e.movementX, my = e.movementY;
+      // Chrome sometimes reports a giant bogus jump while locked: ignore those
+      if (Math.abs(mx) > 250 || Math.abs(my) > 250) return;
+      this.lookDX += Math.max(-80, Math.min(80, mx)); this.lookDY += Math.max(-80, Math.min(80, my));
     });
     document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== d && this.enabled && !isTouch) this.emit('unlocked'); });
   }
-  lock() { if (!isTouch) this.dom.requestPointerLock?.(); }
+  lock() {
+    if (isTouch || !this.dom.requestPointerLock) return;
+    // raw mouse input (no OS acceleration) where the browser supports it
+    try { const p = this.dom.requestPointerLock({ unadjustedMovement: true }); if (p && p.catch) p.catch(() => { try { this.dom.requestPointerLock(); } catch (e) {} }); }
+    catch (e) { try { this.dom.requestPointerLock(); } catch (e2) {} }
+  }
   unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
 
   // Touch controls: joystick (left), look (right drag). Buttons are wired by the UI.
@@ -67,7 +74,7 @@ export class Player {
     addEventListener('touchmove', e => {
       for (const t of e.changedTouches) {
         if (t.identifier === stickId) { let dx = t.clientX - sx, dy = t.clientY - sy; const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; } this.touch.mx = dx / R; this.touch.my = dy / R; this.touch.sprint = d > R * 0.95; knobEl.style.transform = `translate(${dx}px,${dy}px)`; }
-        if (t.identifier === lookId) { this.yaw -= (t.clientX - lx) * 0.006 * this.sens; this.pitch -= (t.clientY - ly) * 0.005 * this.sens; this.pitch = Math.max(-1.4, Math.min(1.3, this.pitch)); lx = t.clientX; ly = t.clientY; }
+        if (t.identifier === lookId) { this.yaw -= (t.clientX - lx) * 0.0045 * this.sens; this.pitch -= (t.clientY - ly) * 0.0038 * this.sens; this.pitch = Math.max(-1.4, Math.min(1.3, this.pitch)); lx = t.clientX; ly = t.clientY; }
       }
     }, { passive: true });
     const end = e => { for (const t of e.changedTouches) { if (t.identifier === stickId) { stickId = null; this.touch.mx = this.touch.my = 0; this.touch.sprint = false; knobEl.style.transform = ''; } if (t.identifier === lookId) lookId = null; } };
@@ -94,6 +101,14 @@ export class Player {
 
   update(dt, time, frozen) {
     const k = this.keys;
+    // smooth mouse look: spread each movement over a couple of frames
+    if (this.lookDX || this.lookDY) {
+      const take = frozen ? 1 : Math.min(1, dt * 30);
+      const ux = this.lookDX * take, uy = this.lookDY * take;
+      this.lookDX -= ux; this.lookDY -= uy;
+      if (Math.abs(this.lookDX) < 0.01) this.lookDX = 0; if (Math.abs(this.lookDY) < 0.01) this.lookDY = 0;
+      if (!frozen) { this.yaw -= ux * 0.0014 * this.sens; this.pitch -= uy * 0.0014 * this.sens; this.pitch = Math.max(-1.45, Math.min(1.35, this.pitch)); }
+    }
     let fx = 0, fz = 0;
     if (this.enabled && !frozen) {
       if (k.KeyW || k.ArrowUp) fz += 1; if (k.KeyS || k.ArrowDown) fz -= 1;

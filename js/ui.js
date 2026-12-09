@@ -129,7 +129,7 @@ export function pausePanel(g, fromTitle = false) {
   openPanel(`<button class="close">✕</button><h2>${fromTitle ? '⚙ Settings' : '⏸ Taking a breather'}</h2>
     <div class="toggle-row">🎵 Music <button class="btn small" data-set="music">${st.music ? 'ON' : 'OFF'}</button></div>
     <div class="toggle-row">🔊 Sounds <button class="btn small" data-set="sfx">${st.sfx ? 'ON' : 'OFF'}</button></div>
-    <div class="toggle-row">🖱 Look speed <input type="range" min="0.3" max="2.5" step="0.1" value="${st.sens}" data-set="sens" style="width:160px"></div>
+    <div class="toggle-row">🖱 Look speed <input type="range" min="0.2" max="2.5" step="0.1" value="${st.sens}" data-set="sens" style="width:160px"></div>
     <div class="sub" style="margin-top:12px"><b>Controls:</b> WASD move · Shift run · Space jump · Mouse look · <b>Hold click</b> dig · <b>F</b> (or right-click) tell your pig to LOOK · <b>E</b> sell / use · <b>Tab</b> truffle book · <b>U</b> upgrades · <b>M</b> farm map</div>
     ${fromTitle ? '' : `<div class="center" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn green" data-a="close">Keep farming</button><button class="btn small" data-a="title">Title screen</button></div>`}`);
 }
