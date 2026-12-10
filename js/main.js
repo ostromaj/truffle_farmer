@@ -7,10 +7,12 @@ import { TruffleField, Reveal, rollTruffle } from './dig.js';
 import { TitleDirector, StarterDirector, TITLE_VARIANTS, rollStarters, randomName } from './title.js';
 import { FARMS, POWERS, QUIRKS, TREE, RARITIES, TRUFFLES, BASKET, BASKET_COST, BOOTS, BOOTS_COST, TOOL_MAX, xpForLevel, DAY_SECONDS, GOLDEN_HOUR, TIPS } from './data.js';
 import { newState, load, save, wipe } from './save.js';
+import * as SaveMod from './save.js';
 import { initAudio, sfx, setMood, setMusic, setSfx } from './audio.js';
 import * as UI from './ui.js';
 const { $ } = UI;
-const TEST = location.search.includes('test');
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const TEST = LOCAL && location.search.includes('test'); // test hooks only exist on a local dev server
 
 // ---------- Renderer ----------
 const canvas = $('game');
@@ -39,7 +41,7 @@ const G = {
   settings: { music: true, sfx: true, sens: 1 },
   panelOpen: false, digTick: 0, saveT: 0, goldenToast: false, fullWarned: false, lastAlert: null,
 };
-window.__G = G; // handy for debugging
+if (TEST) window.__G = G;
 if (TEST) window.__T = { renderer, player, field, world, reveal, camera, openKind: (...a) => openKind(...a), closePanel: (...a) => closePanel(...a), endDay: () => endDay(), travel: f => travel(f) };
 
 function computeStats() {
@@ -77,7 +79,7 @@ function showTitle() {
   // pick a title screen we didn't just see
   const pool = TITLE_VARIANTS.filter(v => v !== titleVariant);
   titleVariant = pool[Math.floor(Math.random() * pool.length)];
-  const forced = new URLSearchParams(location.search).get('title'); if (forced) titleVariant = TITLE_VARIANTS.find(v => v.id === forced) || titleVariant;
+  const forced = TEST && new URLSearchParams(location.search).get('title'); if (forced) titleVariant = TITLE_VARIANTS.find(v => v.id === forced) || titleVariant;
   titleDir.start(titleVariant);
   // logo
   const L = $('titleLogo');
@@ -86,6 +88,7 @@ function showTitle() {
   $('titleSub').textContent = titleVariant.sub;
   $('titleTip').textContent = '💡 ' + TIPS[Math.floor(Math.random() * TIPS.length)];
   const saved = load();
+  if (SaveMod.takeNote() === 'tampered') { setTimeout(() => { const t = document.createElement('div'); t.className = 'toast big'; t.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:20'; t.innerHTML = saved ? '🕵️ Nice try! That save was edited, so we loaded your last real one.' : '🕵️ Nice try! That save was edited, so it didn\'t count.'; document.body.appendChild(t); setTimeout(() => t.remove(), 3100); }, 800); }
   $('btnContinue').classList.toggle('hidden', !saved);
   if (saved) $('btnContinue').textContent = `▶ Continue — Day ${saved.day} with ${saved.pig.name}`;
   $('btnNew').textContent = saved ? '🌱 New Farm' : '🌱 Start Farming';
