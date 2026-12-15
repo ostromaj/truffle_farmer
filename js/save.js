@@ -3,6 +3,7 @@
 import { TRUFFLES, FARMS, TREE, BASKET, BOOTS, TOOL_MAX, POWERS, BREEDS, SHINY } from './data.js';
 
 const KEY = 'tf.save', BACKUP = 'tf.save.b', LEGACY = 'truffleFarmer.v1';
+export const CHEAT_CASH = 6000; // paid each time a player types the secret word
 export let loadNote = null; // set when a tampered save was thrown out
 
 export function newState() {
@@ -15,7 +16,7 @@ export function newState() {
     tool: { level: 1, xp: 0 },
     dex: {},
     stats: { dug: 0, sold: 0, best: 0, dayDug: 0, dayEarned: 0, dayBest: null },
-    tutorial: 0,
+    tutorial: 0, cheats: 0,
     settings: { music: true, sfx: true, sens: 1 },
   };
 }
@@ -62,7 +63,9 @@ export function plausible(s) {
     if (!num(dug, 0, 1e7) || !num(s.money, 0, 1e12) || !num(s.totalEarned, 0, 1e12)) return false;
     // You can't have more money than you ever earned, and each truffle is worth at most ~$40k
     if (s.money > s.totalEarned + 1) return false;
-    if (s.totalEarned > dug * 40000 + 2000) return false;
+    const cheats = s.cheats ?? 0; // secret-word uses (older saves don't have this)
+    if (!Number.isInteger(cheats) || !num(cheats, 0, 1e7)) return false;
+    if (s.totalEarned > dug * 40000 + 2000 + cheats * CHEAT_CASH) return false;
     if (!num(s.day, 1, 1e6) || !num(s.dayT, 0, 1)) return false;
     if (!num(s.tool?.level, 1, TOOL_MAX) || !num(s.tool?.xp, 0, 1e6)) return false;
     if (s.tool.level > 1 + dug * 2) return false;

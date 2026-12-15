@@ -401,6 +401,21 @@ addEventListener('keydown', e => {
   if (G.mode === 'title' && !G.panelOpen && (e.code === 'Enter' || e.code === 'Space')) { (load() ? $('btnContinue') : $('btnNew')).click(); }
   if (G.mode === 'starter' && $('nameBox').classList.contains('hidden')) { const n = { Digit1: 0, Digit2: 1, Digit3: 2 }[e.code]; if (n !== undefined) chooseStarter(n); }
 });
+// ---------- Secret word: type it any time while playing for free cash ----------
+const SECRET = 'rosebud'; let typed = '', typedAt = 0;
+addEventListener('keydown', e => {
+  if (G.mode !== 'play' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'INPUT' || e.key.length !== 1) return;
+  const now = performance.now(); if (now - typedAt > 2500) typed = ''; typedAt = now;
+  typed = (typed + e.key.toLowerCase()).slice(-SECRET.length);
+  // Once "rose" is on its way, keep E, B, U and D from selling, opening menus or walking
+  for (let n = 4; n <= SECRET.length; n++) if (typed.endsWith(SECRET.slice(0, n))) { e.stopImmediatePropagation(); break; }
+  if (typed !== SECRET) return;
+  typed = '';
+  const s = G.state, cash = SaveMod.CHEAT_CASH; if (!cash) return;
+  s.money += cash; s.totalEarned += cash; s.cheats = (s.cheats || 0) + 1; save(s);
+  UI.updateHud(G); sfx.buy(); UI.toast(`🌹 Rosebud! <b>+${UI.fmt(cash)}</b>`, true);
+  if (G.panelOpen && (panelKind === 'shop' || panelKind === 'map')) openKind(panelKind); // refresh what you can afford
+}, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.state && G.mode === 'play') save(G.state); });
 
 function nearWhat() {
